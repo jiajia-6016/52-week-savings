@@ -995,8 +995,8 @@
         margin-top:10px; padding:18px 14px 10px; border-radius:16px;
         background:var(--card-soft); border:1px solid var(--line);
       }
-      .cmp-bars { display:flex; gap:8px; height:158px; }
-      .cmp-group { flex:1 1 0; min-width:0; display:flex; flex-direction:column; }
+      .cmp-bars { display:flex; justify-content:center; gap:8px; height:158px; }
+      .cmp-group { flex:1 1 0; max-width:150px; min-width:0; display:flex; flex-direction:column; }
       .cmp-group-bars {
         flex:1 1 auto; display:flex; align-items:flex-end; justify-content:center; gap:3px;
         padding:0 2px; border-bottom:2px solid var(--line);
@@ -1311,7 +1311,7 @@
           <div class="compare-head">
             <div>
               <h3>累计收支对比</h3>
-              <p>收入是到手工资，支出是必须支出＋实际开销，已存是打卡实际存入的钱。结余＝收入－支出－已存。</p>
+              <p>从2027年1月开始算。收入是到手工资，支出是必须支出＋实际开销，已存是打卡实际存入的钱。结余＝收入－支出－已存。</p>
             </div>
             <div class="compare-tabs" id="compareTabs" role="group" aria-label="按月度还是年度看">
               <button type="button" class="compare-tab" data-compare-mode="month" aria-pressed="true">月度</button>
@@ -1321,7 +1321,7 @@
           <div class="compare-range">
             <button type="button" class="range-btn" id="comparePrev" aria-label="看更早的一段">‹</button>
             <span class="range-label" id="compareRangeLabel"></span>
-            <button type="button" class="range-today" id="compareToday" hidden>回到本月</button>
+            <button type="button" class="range-today" id="compareToday" hidden>回到2027年1月</button>
             <button type="button" class="range-btn" id="compareNext" aria-label="看更晚的一段">›</button>
           </div>
           <div class="cmp-totals" aria-label="这段时间累计">
@@ -1340,7 +1340,7 @@
             <p class="cmp-empty" id="cmpEmpty" hidden>这段时间还没有填数据。在设置第 3 步填工资、记开销，打卡存钱后，这里自动长出来。</p>
           </div>
           <div class="cmp-list" id="cmpList"></div>
-          <p class="compare-note">没填工资或开销的月份按 ¥0 算，不会自己补数。已存按当前存法打卡的实际金额算，归到每期开始的那个月；改工资、开销或打卡，这里马上跟着变。</p>
+          <p class="compare-note">只从2027年1月开始算，之前的月份和年份不显示、也不计入累计。没填工资或开销的月份按 ¥0 算，不会自己补数。已存按当前存法打卡的实际金额算，归到每期开始的那个月；改工资、开销或打卡，这里马上跟着变。</p>
         </div>
       </section>
 
@@ -2353,11 +2353,29 @@
           updateMonthly();
         }
 
-        /* ---------- Cumulative comparison (monthly / yearly) ---------- */
+        /* ---------- Cumulative comparison (monthly / yearly) ----------
+           Starts at 2027-01: earlier months/years are never shown or counted.
+           Monthly window is 6 months, so the earliest window is 2027-01..06;
+           yearly starts with just 2027 and grows from there (max 5 shown). */
+        var COMPARE_START_MONTH = "2027-01";
+        var COMPARE_START_YEAR = 2027;
+        var COMPARE_FIRST_ANCHOR = "2027-06";
         var compareMode = "month";
         var compareAnchorMonth = null;
         var compareAnchorYear = null;
         var compareSeenMonth = null;
+        function clampCompareAnchorMonth(key) {
+          return (!key || key < COMPARE_FIRST_ANCHOR) ? COMPARE_FIRST_ANCHOR : key;
+        }
+        function clampCompareAnchorYear(y) {
+          return (!y || y < COMPARE_START_YEAR) ? COMPARE_START_YEAR : y;
+        }
+        function compareMaxAnchorMonth() {
+          var m = "2027-12";
+          if (currentMonthKey() > m) m = currentMonthKey();
+          if (state.month > m) m = state.month;
+          return m;
+        }
         function round2(n) { return Math.round(n * 100) / 100; }
         function fmtSigned(n) { return (n < 0 ? "-¥" : "¥") + fmtMoney(Math.abs(n)); }
         function shiftMonthKey(key, delta) {
@@ -2375,6 +2393,7 @@
             if (!(isFinite(amt) && amt > 0)) continue;
             var d = periodStartDate(i);
             var k = d.getFullYear() + "-" + pad(d.getMonth() + 1);
+            if (k < COMPARE_START_MONTH) continue;
             map[k] = round2((map[k] || 0) + amt);
           }
           return map;
@@ -2383,8 +2402,10 @@
           var savedMap = savedByMonthMap();
           var rows = [];
           if (compareMode === "month") {
+            var anchorM = clampCompareAnchorMonth(compareAnchorMonth);
             for (var off = -5; off <= 0; off++) {
-              var key = shiftMonthKey(compareAnchorMonth, off);
+              var key = shiftMonthKey(anchorM, off);
+              if (key < COMPARE_START_MONTH) continue;
               var data = state.months[key];
               var t = data ? monthTotals(data) : { income: 0, total: 0 };
               var saved = savedMap[key] || 0;
@@ -2398,10 +2419,11 @@
               });
             }
           } else {
-            for (var y = compareAnchorYear - 4; y <= compareAnchorYear; y++) {
+            var anchorY = clampCompareAnchorYear(compareAnchorYear);
+            for (var y = Math.max(COMPARE_START_YEAR, anchorY - 4); y <= anchorY; y++) {
               var income = 0, expense = 0, savedY = 0;
               Object.keys(state.months).forEach(function (mk) {
-                if (mk.slice(0, 4) !== String(y)) return;
+                if (mk < COMPARE_START_MONTH || mk.slice(0, 4) !== String(y)) return;
                 var mt = monthTotals(state.months[mk]);
                 income += mt.income; expense += mt.total;
               });
@@ -2425,11 +2447,11 @@
           if (!$("cmpChart")) return;
           if (compareSeenMonth !== state.month) {
             compareSeenMonth = state.month;
-            compareAnchorMonth = state.month;
-            if (compareAnchorYear === null) compareAnchorYear = new Date().getFullYear();
+            compareAnchorMonth = clampCompareAnchorMonth(state.month);
+            if (compareAnchorYear === null) compareAnchorYear = clampCompareAnchorYear(new Date().getFullYear());
           }
-          if (!compareAnchorMonth) compareAnchorMonth = state.month;
-          if (!compareAnchorYear) compareAnchorYear = new Date().getFullYear();
+          compareAnchorMonth = clampCompareAnchorMonth(compareAnchorMonth || state.month);
+          compareAnchorYear = clampCompareAnchorYear(compareAnchorYear || new Date().getFullYear());
           var tabs = document.querySelectorAll(".compare-tab");
           for (var ti = 0; ti < tabs.length; ti++) {
             tabs[ti].setAttribute("aria-pressed", tabs[ti].getAttribute("data-compare-mode") === compareMode ? "true" : "false");
@@ -2452,17 +2474,20 @@
           var curYear = new Date().getFullYear();
           var todayBtn = $("compareToday");
           if (compareMode === "month") {
-            $("compareRangeLabel").textContent = rows[0].key.replace("-0", "/").replace("-", "/") + " – " + rows[rows.length - 1].key.replace("-0", "/").replace("-", "/") +
-              (compareAnchorMonth === curMonth ? " · 最近6个月" : " · 6个月");
-            todayBtn.textContent = "回到本月";
-            todayBtn.hidden = compareAnchorMonth === curMonth;
-            $("compareNext").disabled = compareAnchorMonth >= (state.month > curMonth ? state.month : curMonth);
+            $("compareRangeLabel").textContent = rows[0].key.replace("-0", "/").replace("-", "/") + " – " + rows[rows.length - 1].key.replace("-0", "/").replace("-", "/");
+            var defaultAnchor = clampCompareAnchorMonth(curMonth);
+            todayBtn.textContent = curMonth <= COMPARE_FIRST_ANCHOR ? "回到2027年1月" : "回到本月";
+            todayBtn.hidden = compareAnchorMonth === defaultAnchor;
+            $("comparePrev").disabled = compareAnchorMonth <= COMPARE_FIRST_ANCHOR;
+            $("compareNext").disabled = compareAnchorMonth >= compareMaxAnchorMonth();
           } else {
-            $("compareRangeLabel").textContent = rows[0].key + " – " + rows[rows.length - 1].key + "年" +
-              (compareAnchorYear === curYear ? " · 最近5年" : "");
-            todayBtn.textContent = "回到今年";
-            todayBtn.hidden = compareAnchorYear === curYear;
-            $("compareNext").disabled = compareAnchorYear >= Math.max(curYear, parseInt(state.month.slice(0, 4), 10));
+            $("compareRangeLabel").textContent = rows.length === 1
+              ? rows[0].key + "年"
+              : rows[0].key + " – " + rows[rows.length - 1].key + "年";
+            todayBtn.textContent = curYear <= COMPARE_START_YEAR ? "回到2027年" : "回到今年";
+            todayBtn.hidden = compareAnchorYear === clampCompareAnchorYear(curYear);
+            $("comparePrev").disabled = compareAnchorYear <= COMPARE_START_YEAR;
+            $("compareNext").disabled = compareAnchorYear >= Math.max(COMPARE_START_YEAR, curYear, parseInt(state.month.slice(0, 4), 10));
           }
 
           function bar(kind, v) {
@@ -2498,18 +2523,23 @@
           renderCompare();
         });
         $("comparePrev").addEventListener("click", function () {
-          if (compareMode === "month") compareAnchorMonth = shiftMonthKey(compareAnchorMonth, -1);
-          else compareAnchorYear -= 1;
+          if (compareMode === "month") compareAnchorMonth = clampCompareAnchorMonth(shiftMonthKey(clampCompareAnchorMonth(compareAnchorMonth), -1));
+          else compareAnchorYear = clampCompareAnchorYear(clampCompareAnchorYear(compareAnchorYear) - 1);
           renderCompare();
         });
         $("compareNext").addEventListener("click", function () {
-          if (compareMode === "month") compareAnchorMonth = shiftMonthKey(compareAnchorMonth, 1);
-          else compareAnchorYear += 1;
+          if (compareMode === "month") {
+            var nxtM = shiftMonthKey(clampCompareAnchorMonth(compareAnchorMonth), 1);
+            if (nxtM <= compareMaxAnchorMonth()) compareAnchorMonth = nxtM;
+          } else {
+            var maxY = Math.max(COMPARE_START_YEAR, new Date().getFullYear(), parseInt(state.month.slice(0, 4), 10));
+            if (clampCompareAnchorYear(compareAnchorYear) < maxY) compareAnchorYear = clampCompareAnchorYear(compareAnchorYear) + 1;
+          }
           renderCompare();
         });
         $("compareToday").addEventListener("click", function () {
-          compareAnchorMonth = currentMonthKey();
-          compareAnchorYear = new Date().getFullYear();
+          compareAnchorMonth = clampCompareAnchorMonth(currentMonthKey());
+          compareAnchorYear = clampCompareAnchorYear(new Date().getFullYear());
           renderCompare();
         });
         function renderBase() {
