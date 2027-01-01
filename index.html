@@ -287,6 +287,31 @@
         flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line);
         background: var(--card-soft); font-size: 22px; line-height: 1; color: var(--ink-2); padding: 0;
       }
+      .sheet-date-bar { display: none; align-items: center; gap: 8px; margin-top: 14px; }
+      .sheet-date-bar.show { display: flex; }
+      .date-nav-btn {
+        flex: none; width: 48px; height: 48px; border-radius: 50%;
+        border: 1.5px solid var(--line); background: var(--card-soft);
+        font-size: 22px; font-weight: 800; line-height: 1; color: var(--ink-2); padding: 0;
+      }
+      .date-nav-btn:active { border-color: var(--green-3); color: var(--ink); transform: scale(0.95); }
+      .sheet-date-input {
+        flex: 1 1 auto; min-width: 0; border: 1.5px solid var(--line); border-radius: 14px;
+        background: var(--card-soft); padding: 10px 8px; min-height: 48px;
+        font-size: 16px; font-weight: 800; text-align: center; color-scheme: light dark;
+        font-variant-numeric: tabular-nums;
+      }
+      .sheet-date-input:focus { outline: none; border-color: var(--green-3); }
+      .today-btn {
+        flex: none; border: 1.5px solid var(--gold-2); background: var(--gold-soft);
+        border-radius: 99px; padding: 0 14px; min-height: 48px;
+        font-size: 14.5px; font-weight: 800; color: #8a6214;
+      }
+      @media (prefers-color-scheme: dark) { .today-btn { color: var(--gold-2); } }
+      .sheet-month-row { margin-top: 8px; background: var(--gold-soft); border-color: var(--gold-2); }
+      .sheet-month-row b { font-size: 20px; }
+      .month-spend-line { margin: 10px 0 0; font-size: 13.5px; color: #c6dacf; font-variant-numeric: tabular-nums; }
+      .month-spend-line b { color: var(--gold-2); }
       .sheet-total-row {
         display: flex; justify-content: space-between; align-items: baseline;
         margin-top: 14px; padding: 12px 14px; border-radius: 14px;
@@ -1009,7 +1034,7 @@
 
         <div class="step-panel" data-panel="3">
           <h3>3 · 工资开销</h3>
-          <p class="step-hint">到手工资点数字就能填；必须支出和本月实际开销点进去一笔笔记。改完自动同步到下面「工资开销」。</p>
+          <p class="step-hint">到手工资点数字就能填；必须支出点进去一笔笔记；实际开销按天记，点进去选日期，每一天一张自己的表，本月合计自动把每天加起来。改完自动同步到下面「工资开销」。</p>
           <div class="step-dark">
 <div class="hero-money" aria-label="本月工资与开销快捷填写">
           <div class="hm-head"><b id="heroMonthLabel">本月工资与开销</b><span>点数字就能填，改完自动同步</span></div>
@@ -1034,7 +1059,7 @@
             <button type="button" class="hm-cell" data-open-sheet="actual" aria-haspopup="dialog">
               <span class="hm-label"><span>本月实际开销</span><span class="hm-arrow" aria-hidden="true">›</span></span>
               <span class="hm-value" id="heroActual">¥0</span>
-              <span class="hm-sub">吃饭购物随礼</span>
+              <span class="hm-sub" id="heroActualSub">按天记 · 点进去选日期</span>
             </button>
           </div>
         </div>
@@ -1155,7 +1180,7 @@
         <div class="month-head">
           <div>
             <h2>本月要存多少</h2>
-            <p>工资和开销在设置第 3 步填，这里只对一件事：这个月剩下的钱够不够存。</p>
+            <p>工资在设置第 3 步填，实际开销按天记、自动汇总到本月；这里只对一件事：这个月剩下的钱够不够存。</p>
           </div>
           <label class="month-picker">月份
             <input type="month" id="monthPicker" aria-label="选择月份" />
@@ -1168,6 +1193,7 @@
             <div><div class="l-label">本月已存</div><div class="l-value" id="monthDone">¥0</div></div>
             <div><div class="l-label">还差</div><div class="l-value" id="monthLeft">¥0</div></div>
           </div>
+          <p class="month-spend-line" id="monthSpendLine"></p>
           <p class="link-verdict" id="linkVerdict">填上工资后，这里会帮你对一对：剩下的钱够不够这个月的存钱计划。</p>
           <div class="payday-row">
             <span id="payDayTip">在设置第 3 步填上发薪日，到了那天把本月要存的钱一次性转走，省得每周惦记。</span>
@@ -1210,7 +1236,14 @@
           </div>
           <button type="button" class="sheet-close" id="sheetClose" aria-label="关闭">×</button>
         </div>
+        <div class="sheet-date-bar" id="sheetDateBar">
+          <button type="button" class="date-nav-btn" id="sheetPrevDay" aria-label="前一天">‹</button>
+          <input type="date" class="sheet-date-input" id="sheetDateInput" aria-label="选择日期，看这一天的开销表" />
+          <button type="button" class="date-nav-btn" id="sheetNextDay" aria-label="后一天">›</button>
+          <button type="button" class="today-btn" id="sheetTodayBtn">回到今天</button>
+        </div>
         <div class="sheet-total-row"><span id="sheetTotalLabel">合计</span><b id="sheetTotal">¥0</b></div>
+        <div class="sheet-total-row sheet-month-row" id="sheetMonthTotalRow" style="display:none"><span id="sheetMonthTotalLabel">本月实际开销合计</span><b id="sheetMonthTotal">¥0</b></div>
         <div class="sheet-list" id="sheetList"></div>
         <div class="quick-row" id="quickRow" aria-label="常用项目，点一下加进去"></div>
         <button type="button" class="add-item-btn" id="addItemBtn">＋ 加一笔</button>
@@ -1344,7 +1377,7 @@
           return names.map(function (name, i) { return { id: prefix + i, name: name, amount: "" }; });
         }
         function defaultMonth() {
-          return { income: "", must: defaultItems(DEFAULT_MUST, "m"), actual: defaultItems(DEFAULT_ACTUAL, "a") };
+          return { income: "", must: defaultItems(DEFAULT_MUST, "m"), actual: [], daily: {} };
         }
         function defaultState() {
           return {
@@ -1382,6 +1415,30 @@
           });
           return out;
         }
+        function sanitizeDaily(rawDaily, monthKey, stray) {
+          var daily = {};
+          if (!rawDaily || typeof rawDaily !== "object") return daily;
+          Object.keys(rawDaily).sort().slice(0, 62).forEach(function (dayKey) {
+            if (!parseISODate(dayKey)) return;
+            var items = sanitizeItems(rawDaily[dayKey], "a");
+            if (dayKey.slice(0, 7) === monthKey) daily[dayKey] = items;
+            else if (stray) stray.push({ day: dayKey, items: items });
+          });
+          return daily;
+        }
+        function hasCustomActual(list) {
+          if (!list || !list.length) return false;
+          var presetNames = DEFAULT_ACTUAL.slice();
+          Object.keys(PRESET_ALIASES).forEach(function (k) {
+            presetNames = presetNames.concat(PRESET_ALIASES[k]);
+          });
+          return list.some(function (e) {
+            var a = parseFloat(e.amount);
+            if (isFinite(a) && a > 0) return true;
+            var name = String(e.name || "").trim();
+            return !!name && presetNames.indexOf(name) === -1;
+          });
+        }
         function sanitize(raw) {
           var s = defaultState();
           if (!raw || typeof raw !== "object") return s;
@@ -1411,6 +1468,7 @@
           if (isFinite(pd) && pd >= 1 && pd <= 31) s.payDay = pd;
           if (typeof raw.month === "string" && /^\d{4}-\d{2}$/.test(raw.month)) s.month = raw.month;
           if (raw.months && typeof raw.months === "object") {
+            var strayDaily = [];
             Object.keys(raw.months).forEach(function (key) {
               if (!/^\d{4}-\d{2}$/.test(key)) return;
               var m = raw.months[key];
@@ -1419,16 +1477,41 @@
               var entry = {
                 income: (isFinite(inc) && inc > 0) ? inc : "",
                 must: [],
-                actual: []
+                actual: [],
+                daily: {}
               };
+              var actualList = [];
               if (Array.isArray(m.must) || Array.isArray(m.actual)) {
                 entry.must = sanitizeItems(m.must, "m");
-                entry.actual = sanitizeItems(m.actual, "a");
+                actualList = sanitizeItems(m.actual, "a");
               } else if (Array.isArray(m.expenses)) {
                 entry.must = sanitizeItems(m.expenses.filter(function (e) { return e && e.cat !== "want"; }), "m");
-                entry.actual = sanitizeItems(m.expenses.filter(function (e) { return e && e.cat === "want"; }), "a");
+                actualList = sanitizeItems(m.expenses.filter(function (e) { return e && e.cat === "want"; }), "a");
+              }
+              entry.daily = sanitizeDaily(m.daily, key, strayDaily);
+              /* 老数据迁移：旧版按月记的实际开销，挪到当月 1 号那张每日表里，一笔不丢 */
+              if (hasCustomActual(actualList)) {
+                var migDate = key + "-01";
+                if (entry.daily[migDate]) {
+                  actualList.forEach(function (e, i) {
+                    var a = parseFloat(e.amount);
+                    if (isFinite(a) && a > 0) entry.daily[migDate].push({ id: "mig" + i, name: e.name, amount: e.amount });
+                  });
+                } else {
+                  entry.daily[migDate] = actualList;
+                }
+                entry.actualMigratedTo = migDate;
+              }
+              if (typeof m.actualMigratedTo === "string" && entry.daily[m.actualMigratedTo]) {
+                entry.actualMigratedTo = m.actualMigratedTo;
               }
               s.months[key] = entry;
+            });
+            strayDaily.forEach(function (sd) {
+              var mk = sd.day.slice(0, 7);
+              if (!s.months[mk]) s.months[mk] = { income: "", must: defaultItems(DEFAULT_MUST, "m"), actual: [], daily: {} };
+              if (!s.months[mk].daily) s.months[mk].daily = {};
+              if (!s.months[mk].daily[sd.day]) s.months[mk].daily[sd.day] = sd.items;
             });
           }
           var caps = { week: 52, day: 365, month: 12, custom: 365 };
@@ -1468,7 +1551,7 @@
           if (!st || st.presetVersion >= PRESET_VERSION) return st;
           Object.keys(st.months || {}).forEach(function (key) {
             var m = st.months[key];
-            [["must", DEFAULT_MUST, "m"], ["actual", DEFAULT_ACTUAL, "a"]].forEach(function (cfg) {
+            [["must", DEFAULT_MUST, "m"]].forEach(function (cfg) {
               var list = m[cfg[0]] || (m[cfg[0]] = []);
               var have = {};
               list.forEach(function (e) { have[String(e.name || "").trim()] = true; });
@@ -1880,10 +1963,37 @@
           });
           return Math.round(sum * 100) / 100;
         }
+        function todayISO() { return toISODate(new Date()); }
+        function shiftISODate(iso, delta) {
+          var d = parseISODate(iso) || new Date();
+          return toISODate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta));
+        }
+        function fmtDayLabel(iso) {
+          var d = parseISODate(iso);
+          if (!d) return iso;
+          var label = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 · 星期" + "日一二三四五六"[d.getDay()];
+          return iso === todayISO() ? label + "（今天）" : label;
+        }
+        function dayItems(iso) {
+          var data = monthData();
+          if (!data.daily) data.daily = {};
+          if (!data.daily[iso]) data.daily[iso] = defaultItems(DEFAULT_ACTUAL, "a");
+          return data.daily[iso];
+        }
+        function peekDayItems(iso) {
+          var data = state.months[iso.slice(0, 7)];
+          return (data && data.daily && data.daily[iso]) || [];
+        }
+        function dailyTotal(data) {
+          var sum = 0;
+          Object.keys(data.daily || {}).forEach(function (k) { sum += listTotal(data.daily[k]); });
+          return Math.round(sum * 100) / 100;
+        }
         function monthTotals(data) {
           var income = parseFloat(data.income);
           income = (isFinite(income) && income > 0) ? income : 0;
-          var must = listTotal(data.must), actual = listTotal(data.actual);
+          var must = listTotal(data.must);
+          var actual = (data.daily && Object.keys(data.daily).length) ? dailyTotal(data) : listTotal(data.actual);
           var total = Math.round((must + actual) * 100) / 100;
           return { income: income, must: must, actual: actual, total: total, remain: Math.round((income - total) * 100) / 100 };
         }
@@ -1896,17 +2006,30 @@
             quick: ["房租", "水电煤", "话费", "保险", "还款", "孩子教育"]
           },
           actual: {
-            title: "本月实际开销",
-            hint: "花了什么、买了什么，一笔一笔记：前面写名称，后面填具体金额。",
+            title: "实际开销",
+            hint: "每一天一张自己的表，选日期就能看那天记了什么。",
             namePh: "花了什么，如吃饭、购物",
-            quick: ["吃饭 / 买菜", "外卖", "购物", "随礼份子", "交通 / 加油", "日用品"]
+            quick: DEFAULT_ACTUAL
           }
         };
         var sheetKind = null;
+        var sheetDate = todayISO();
+        function sheetItems() {
+          return sheetKind === "actual" ? dayItems(sheetDate) : monthData()[sheetKind];
+        }
+        function setSheetItems(list) {
+          if (sheetKind === "actual") {
+            var data = monthData();
+            if (!data.daily) data.daily = {};
+            data.daily[sheetDate] = list;
+          } else {
+            monthData()[sheetKind] = list;
+          }
+        }
         function renderSheetList() {
           if (!sheetKind) return;
           var cfg = SHEETS[sheetKind];
-          var list = monthData()[sheetKind];
+          var list = sheetItems();
           var html = "";
           list.forEach(function (e) {
             html +=
@@ -1923,13 +2046,52 @@
             return '<button type="button" class="quick-chip" data-quick="' + escHtml(name) + '">＋ ' + escHtml(name) + "</button>";
           }).join("");
         }
+        function updateSheetHead() {
+          var cfg = SHEETS[sheetKind];
+          if (sheetKind === "actual") {
+            $("sheetTitle").textContent = "实际开销 · " + fmtDayLabel(sheetDate);
+            var mig = monthData().actualMigratedTo;
+            $("sheetHint").textContent = "每一天一张自己的表：新的一天是全新空表，常用分类都预置好了，填金额就行；名称、金额都能改，能加能删，改完自动保存。" +
+              (mig ? "以前按月记的开销已挪到 " + fmtDayLabel(mig) + " 那张表里，没丢。" : "");
+            $("sheetTotalLabel").textContent = "当天合计";
+            $("sheetMonthTotalLabel").textContent = monthLabel(state.month) + "实际开销合计（每天加起来）";
+            $("sheetDateInput").value = sheetDate;
+            $("sheetDateBar").classList.add("show");
+            $("sheetMonthTotalRow").style.display = "";
+          } else {
+            $("sheetTitle").textContent = cfg.title + " · " + monthLabel(state.month);
+            $("sheetHint").textContent = cfg.hint;
+            $("sheetTotalLabel").textContent = cfg.title + "合计";
+            $("sheetDateBar").classList.remove("show");
+            $("sheetMonthTotalRow").style.display = "none";
+          }
+        }
+        function setSheetDate(iso) {
+          if (!parseISODate(iso)) return;
+          sheetDate = iso;
+          var mk = iso.slice(0, 7);
+          var monthChanged = state.month !== mk;
+          if (monthChanged) {
+            state.month = mk;
+            $("monthPicker").value = mk;
+          }
+          monthData();
+          dayItems(sheetDate);
+          updateSheetHead();
+          renderSheetList();
+          updateMonthly();
+          if (monthChanged) save(true);
+        }
         function openSheet(kind) {
           if (!SHEETS[kind]) return;
           sheetKind = kind;
-          var cfg = SHEETS[kind];
-          $("sheetTitle").textContent = cfg.title + " · " + monthLabel(state.month);
-          $("sheetHint").textContent = cfg.hint;
-          $("sheetTotalLabel").textContent = cfg.title + "合计";
+          if (kind === "actual") {
+            if (sheetDate.slice(0, 7) !== state.month) {
+              sheetDate = state.month === currentMonthKey() ? todayISO() : state.month + "-01";
+            }
+            dayItems(sheetDate);
+          }
+          updateSheetHead();
           renderSheetList();
           updateMonthly();
           $("sheetBack").classList.add("show");
@@ -1974,7 +2136,23 @@
           heroRemain.textContent = (t.remain < 0 ? "-¥" : "¥") + fmtMoney(Math.abs(t.remain));
           heroRemain.classList.toggle("neg", t.income > 0 && t.remain < 0);
           $("heroRemainSub").textContent = t.income > 0 ? "工资减全部支出" : "先填到手工资";
-          if (sheetKind) $("sheetTotal").textContent = "¥" + fmtMoney(sheetKind === "must" ? t.must : t.actual);
+          var heroSub = $("heroActualSub");
+          if (heroSub) {
+            heroSub.textContent = state.month === currentMonthKey()
+              ? "今天 ¥" + fmtMoney(listTotal(peekDayItems(todayISO()))) + " · 按天记"
+              : "按天记 · 点进去选日期";
+          }
+          var spendLine = $("monthSpendLine");
+          if (spendLine) {
+            spendLine.innerHTML = monthLabel(state.month) + "实际开销 <b>¥" + fmtMoney(t.actual) + "</b>（按天记，每天加起来）· 必须支出 ¥" +
+              fmtMoney(t.must) + (t.income > 0 ? " · 工资还剩 " + (t.remain < 0 ? "-¥" : "¥") + fmtMoney(Math.abs(t.remain)) : "");
+          }
+          if (sheetKind === "must") {
+            $("sheetTotal").textContent = "¥" + fmtMoney(t.must);
+          } else if (sheetKind === "actual") {
+            $("sheetTotal").textContent = "¥" + fmtMoney(listTotal(peekDayItems(sheetDate)));
+            $("sheetMonthTotal").textContent = "¥" + fmtMoney(t.actual);
+          }
 
           var info = monthPlanInfo();
           $("monthSaveLabel").textContent = "本月要存" +
@@ -2457,9 +2635,16 @@
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape" && sheetKind) closeSheet();
         });
+        $("sheetPrevDay").addEventListener("click", function () { setSheetDate(shiftISODate(sheetDate, -1)); });
+        $("sheetNextDay").addEventListener("click", function () { setSheetDate(shiftISODate(sheetDate, 1)); });
+        $("sheetTodayBtn").addEventListener("click", function () { setSheetDate(todayISO()); });
+        $("sheetDateInput").addEventListener("change", function (e) {
+          if (parseISODate(e.target.value)) setSheetDate(e.target.value);
+          else e.target.value = sheetDate;
+        });
         function findItem(id) {
           if (!sheetKind) return null;
-          var list = monthData()[sheetKind];
+          var list = sheetItems();
           for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
           return null;
         }
@@ -2471,7 +2656,7 @@
         }
         function addItem(name) {
           if (!sheetKind) return;
-          var list = monthData()[sheetKind];
+          var list = sheetItems();
           if (name) {
             for (var i = 0; i < list.length; i++) {
               if (list[i].name === name) { focusSheetRow(list[i].id, "amount"); return; }
@@ -2513,8 +2698,7 @@
           var btn = e.target.closest(".exp-del");
           if (!btn || !sheetKind) return;
           var id = btn.closest(".exp-row").getAttribute("data-id");
-          var data = monthData();
-          data[sheetKind] = data[sheetKind].filter(function (x) { return x.id !== id; });
+          setSheetItems(sheetItems().filter(function (x) { return x.id !== id; }));
           renderSheetList();
           updateMonthly();
           save(true);
@@ -2544,7 +2728,7 @@
         function backupText() {
           return JSON.stringify({
             app: "52week-savings",
-            version: 4,
+            version: 5,
             exportedAt: new Date().toISOString(),
             data: state
           }, null, 2);
@@ -2578,13 +2762,21 @@
             lines.push([monthLabel(key) + "工资与支出"].map(cell).join(","));
             lines.push(["到手工资", t.income || "", "必须支出", t.must, "实际开销", t.actual,
               "总支出", t.total, "还剩", t.income ? t.remain : ""].map(cell).join(","));
-            lines.push(["分类", "名称", "金额(元)"].map(cell).join(","));
+            lines.push(["分类", "日期", "名称", "金额(元)"].map(cell).join(","));
             (m.must || []).forEach(function (e) {
-              lines.push(["必须支出", e.name, e.amount === "" ? "" : e.amount].map(cell).join(","));
+              lines.push(["必须支出", "", e.name, e.amount === "" ? "" : e.amount].map(cell).join(","));
             });
-            (m.actual || []).forEach(function (e) {
-              lines.push(["实际开销", e.name, e.amount === "" ? "" : e.amount].map(cell).join(","));
+            Object.keys(m.daily || {}).sort().forEach(function (dayKey) {
+              (m.daily[dayKey] || []).forEach(function (e) {
+                if (e.amount === "" || e.amount == null) return;
+                lines.push(["实际开销", dayKey, e.name, e.amount].map(cell).join(","));
+              });
             });
+            if (!m.daily || !Object.keys(m.daily).length) {
+              (m.actual || []).forEach(function (e) {
+                lines.push(["实际开销", "", e.name, e.amount === "" ? "" : e.amount].map(cell).join(","));
+              });
+            }
           });
           var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
           var url = URL.createObjectURL(blob);
@@ -2648,10 +2840,15 @@
             });
           });
           var monthCount = Object.keys(pendingImport.months).length;
+          var dayCount = 0;
+          Object.keys(pendingImport.months).forEach(function (k) {
+            dayCount += Object.keys(pendingImport.months[k].daily || {}).length;
+          });
           openModal(
             "用这份备份恢复？",
             "备份里有 " + c + " 期打卡记录，已存 ¥" + fmtMoney(t) +
               (monthCount ? "，还有 " + monthCount + " 个月的工资与支出" : "") +
+              (dayCount ? "（含 " + dayCount + " 天的每日开销表）" : "") +
               "。恢复后会盖掉现在这台设备上的进度。",
             "恢复这份备份",
             function () {
@@ -2719,7 +2916,7 @@
           var t = totals();
           openModal(
             "清空重来？",
-            "现在的 " + t.doneCount + " 期打卡记录（已存 ¥" + fmtMoney(t.saved) + "）和填过的工资、必须支出、实际开销会全部删掉，删了找不回来。想留着的话，先导出一份备份。",
+            "现在的 " + t.doneCount + " 期打卡记录（已存 ¥" + fmtMoney(t.saved) + "）和填过的工资、必须支出、每天的实际开销会全部删掉，删了找不回来。想留着的话，先导出一份备份。",
             "清空",
             function () {
               state = defaultState();
