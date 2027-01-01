@@ -930,6 +930,112 @@
       .checkin-toggle[aria-expanded="true"] .ct-arrow { transform:rotate(180deg); }
       #checkin.collapsed .toolbar, #checkin.collapsed .tips { display:none; }
       @media (prefers-reduced-motion: reduce) { .wizard.open, .step-panel.active { animation:none !important; } }
+
+      /* ---------- Cumulative income / expense comparison ---------- */
+      .compare { margin-top: 22px; padding-top: 20px; border-top: 1px dashed var(--line); }
+      .compare-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+      .compare-head h3 { margin:0; font-size:18px; font-weight:850; display:flex; align-items:center; gap:9px; }
+      .compare-head h3::before {
+        content:""; width:5px; height:19px; border-radius:99px; flex:none;
+        background:linear-gradient(180deg,var(--gold-2),var(--gold));
+      }
+      .compare-head p { margin:4px 0 0; font-size:13.5px; color:var(--ink-2); max-width:520px; }
+      .compare-tabs {
+        display:flex; gap:4px; padding:4px; border-radius:99px;
+        background:var(--card-soft); border:1.5px solid var(--line);
+      }
+      .compare-tab {
+        border:0; background:transparent; border-radius:99px; padding:0 22px; min-height:42px;
+        font-size:15px; font-weight:800; color:var(--ink-2); transition:background .2s, color .2s, transform .15s;
+      }
+      .compare-tab:active { transform:scale(.96); }
+      .compare-tab[aria-pressed="true"] {
+        background:linear-gradient(150deg,var(--green-2),var(--green)); color:#fff;
+        box-shadow:0 6px 14px rgba(13,59,42,.28), inset 0 1px 0 rgba(255,255,255,.2);
+      }
+      @media (prefers-color-scheme: dark) { .compare-tab[aria-pressed="true"] { background:var(--green-3); } }
+      .compare-range { display:flex; align-items:center; gap:10px; margin-top:14px; }
+      .range-btn {
+        flex:none; width:44px; height:44px; border-radius:50%; padding:0;
+        border:1.5px solid var(--line); background:var(--card-soft);
+        font-size:22px; font-weight:800; line-height:1; color:var(--ink-2);
+        transition:border-color .2s, transform .15s, opacity .2s;
+      }
+      .range-btn:active { transform:scale(.94); border-color:var(--green-3); }
+      .range-btn:disabled { opacity:.32; cursor:default; }
+      .range-label {
+        flex:1 1 auto; min-width:0; text-align:center;
+        font-size:15.5px; font-weight:850; font-variant-numeric:tabular-nums;
+      }
+      .range-today {
+        flex:none; border:1.5px solid var(--gold-2); background:var(--gold-soft);
+        border-radius:99px; padding:0 15px; min-height:44px;
+        font-size:14px; font-weight:800; color:#8a6214;
+      }
+      @media (prefers-color-scheme: dark) { .range-today { color:var(--gold-2); } }
+      .range-today[hidden] { display:none; }
+      .cmp-totals { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+      @media (min-width:780px) { .cmp-totals { grid-template-columns:repeat(4,1fr); } }
+      .cmp-totals .stat .s-value { font-size:23px; }
+      .cmp-totals .stat.income .s-value { color:var(--green-3); }
+      .cmp-totals .stat.saved .s-value { color:#9a6d14; }
+      @media (prefers-color-scheme: dark) {
+        .cmp-totals .stat.income .s-value { color:#5fc493; }
+        .cmp-totals .stat.saved .s-value { color:var(--gold-2); }
+      }
+      .cmp-legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:16px; font-size:13px; font-weight:700; color:var(--ink-2); }
+      .cmp-legend span { display:inline-flex; align-items:center; }
+      .cmp-legend i, .cmp-num .n-label i { width:11px; height:11px; border-radius:3px; display:inline-block; margin-right:6px; flex:none; }
+      .cmp-num .n-label i { width:8px; height:8px; border-radius:2px; margin-right:4px; }
+      .c-income { background:var(--green-3); }
+      .c-expense { background:#e8720c; }
+      .c-saved { background:var(--gold); }
+      .c-balance { background:var(--ink-3); }
+      .cmp-chart {
+        margin-top:10px; padding:18px 14px 10px; border-radius:16px;
+        background:var(--card-soft); border:1px solid var(--line);
+      }
+      .cmp-bars { display:flex; gap:8px; height:158px; }
+      .cmp-group { flex:1 1 0; min-width:0; display:flex; flex-direction:column; }
+      .cmp-group-bars {
+        flex:1 1 auto; display:flex; align-items:flex-end; justify-content:center; gap:3px;
+        padding:0 2px; border-bottom:2px solid var(--line);
+        background:repeating-linear-gradient(to top, transparent 0, transparent 37px, color-mix(in srgb, var(--line) 65%, transparent) 37px, color-mix(in srgb, var(--line) 65%, transparent) 38px);
+      }
+      .cmp-bar { flex:1 1 0; max-width:20px; min-height:2px; border-radius:6px 6px 0 0; transition:height .5s cubic-bezier(.22,1,.36,1); }
+      .cmp-bar.income { background:linear-gradient(180deg,#2a9d6e,var(--green-3)); }
+      .cmp-bar.expense { background:linear-gradient(180deg,#f59b23,#e8720c); }
+      .cmp-bar.saved { background:linear-gradient(180deg,var(--gold-2),var(--gold)); }
+      .cmp-bar.zero { opacity:.25; }
+      .cmp-group-label { padding-top:7px; text-align:center; font-size:12.5px; font-weight:700; color:var(--ink-2); white-space:nowrap; font-variant-numeric:tabular-nums; }
+      .cmp-group.now .cmp-group-label { color:#8a6214; }
+      @media (prefers-color-scheme: dark) { .cmp-group.now .cmp-group-label { color:var(--gold-2); } }
+      .cmp-empty { margin:10px 0 2px; text-align:center; font-size:13.5px; color:var(--ink-2); }
+      .cmp-list { margin-top:6px; }
+      .cmp-row { padding:11px 2px; border-bottom:1px dashed var(--line); }
+      .cmp-row:last-child { border-bottom:0; }
+      .cmp-row-head { display:flex; align-items:center; gap:8px; }
+      .cmp-row-head b { font-size:15px; font-variant-numeric:tabular-nums; }
+      .cmp-nums { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:6px; }
+      .cmp-num .n-label { display:flex; align-items:center; font-size:12px; font-weight:700; color:var(--ink-3); white-space:nowrap; }
+      .cmp-num .n-value { display:block; font-size:14.5px; font-weight:850; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      .cmp-num .n-value.neg { color:var(--danger); }
+      .compare-note { margin:12px 2px 0; font-size:12.5px; line-height:1.65; color:var(--ink-3); }
+      @media (max-width:560px) {
+        .compare-tab { padding:0 18px; }
+        .cmp-totals .stat .s-value { font-size:20px; }
+        .cmp-bars { height:132px; gap:5px; }
+        .cmp-group-bars { gap:2px; }
+        .cmp-bar { max-width:16px; border-radius:5px 5px 0 0; }
+        .cmp-group-label { font-size:11.5px; }
+        .cmp-nums { gap:6px; }
+        .cmp-num .n-value { font-size:13px; }
+        .range-label { font-size:14.5px; }
+      }
+      @media print {
+        .compare { break-inside:avoid; }
+        .compare-tabs, .compare-range .range-btn, .range-today { display:none !important; }
+      }
     </style>
   </head>
   <body>
@@ -1198,6 +1304,43 @@
           <div class="payday-row">
             <span id="payDayTip">在设置第 3 步填上发薪日，到了那天把本月要存的钱一次性转走，省得每周惦记。</span>
           </div>
+        </div>
+
+        <!-- Cumulative comparison: monthly / yearly, from the same local data -->
+        <div class="compare" id="compare">
+          <div class="compare-head">
+            <div>
+              <h3>累计收支对比</h3>
+              <p>收入是到手工资，支出是必须支出＋实际开销，已存是打卡实际存入的钱。结余＝收入－支出－已存。</p>
+            </div>
+            <div class="compare-tabs" id="compareTabs" role="group" aria-label="按月度还是年度看">
+              <button type="button" class="compare-tab" data-compare-mode="month" aria-pressed="true">月度</button>
+              <button type="button" class="compare-tab" data-compare-mode="year" aria-pressed="false">年度</button>
+            </div>
+          </div>
+          <div class="compare-range">
+            <button type="button" class="range-btn" id="comparePrev" aria-label="看更早的一段">‹</button>
+            <span class="range-label" id="compareRangeLabel"></span>
+            <button type="button" class="range-today" id="compareToday" hidden>回到本月</button>
+            <button type="button" class="range-btn" id="compareNext" aria-label="看更晚的一段">›</button>
+          </div>
+          <div class="cmp-totals" aria-label="这段时间累计">
+            <div class="stat income"><div class="s-label">累计收入</div><div class="s-value" id="cmpTotIncome">¥0</div></div>
+            <div class="stat"><div class="s-label">累计支出</div><div class="s-value" id="cmpTotExpense">¥0</div></div>
+            <div class="stat saved"><div class="s-label">累计已存</div><div class="s-value" id="cmpTotSaved">¥0</div></div>
+            <div class="stat"><div class="s-label">累计结余</div><div class="s-value" id="cmpTotBalance">¥0</div></div>
+          </div>
+          <div class="cmp-legend" aria-hidden="true">
+            <span><i class="c-income"></i>收入</span>
+            <span><i class="c-expense"></i>支出</span>
+            <span><i class="c-saved"></i>已存</span>
+          </div>
+          <div class="cmp-chart">
+            <div class="cmp-bars" id="cmpChart" aria-hidden="true"></div>
+            <p class="cmp-empty" id="cmpEmpty" hidden>这段时间还没有填数据。在设置第 3 步填工资、记开销，打卡存钱后，这里自动长出来。</p>
+          </div>
+          <div class="cmp-list" id="cmpList"></div>
+          <p class="compare-note">没填工资或开销的月份按 ¥0 算，不会自己补数。已存按当前存法打卡的实际金额算，归到每期开始的那个月；改工资、开销或打卡，这里马上跟着变。</p>
         </div>
       </section>
 
@@ -2182,6 +2325,7 @@
           } else {
             tip.textContent = "填上发薪日，到了那天把本月要存的钱一次性转走，省得每周惦记。";
           }
+          renderCompare();
           updateMissedTip();
         }
         function updateMissedTip() {
@@ -2208,6 +2352,166 @@
           $("payDayInput").value = state.payDay === "" ? "" : state.payDay;
           updateMonthly();
         }
+
+        /* ---------- Cumulative comparison (monthly / yearly) ---------- */
+        var compareMode = "month";
+        var compareAnchorMonth = null;
+        var compareAnchorYear = null;
+        var compareSeenMonth = null;
+        function round2(n) { return Math.round(n * 100) / 100; }
+        function fmtSigned(n) { return (n < 0 ? "-¥" : "¥") + fmtMoney(Math.abs(n)); }
+        function shiftMonthKey(key, delta) {
+          var p = key.split("-");
+          var d = new Date(+p[0], +p[1] - 1 + delta, 1);
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1);
+        }
+        /* 已存按当前存法、每期开始日期归月，和上面「本月已存」同一口径 */
+        function savedByMonthMap() {
+          var map = {};
+          for (var i = 1; i <= totalPeriods(); i++) {
+            var w = entries()[i];
+            if (!w || !w.done) continue;
+            var amt = parseFloat(w.amount);
+            if (!(isFinite(amt) && amt > 0)) continue;
+            var d = periodStartDate(i);
+            var k = d.getFullYear() + "-" + pad(d.getMonth() + 1);
+            map[k] = round2((map[k] || 0) + amt);
+          }
+          return map;
+        }
+        function compareRows() {
+          var savedMap = savedByMonthMap();
+          var rows = [];
+          if (compareMode === "month") {
+            for (var off = -5; off <= 0; off++) {
+              var key = shiftMonthKey(compareAnchorMonth, off);
+              var data = state.months[key];
+              var t = data ? monthTotals(data) : { income: 0, total: 0 };
+              var saved = savedMap[key] || 0;
+              rows.push({
+                key: key,
+                label: monthLabel(key),
+                short: parseInt(key.slice(5), 10) + "月",
+                income: t.income, expense: t.total, saved: saved,
+                balance: round2(t.income - t.total - saved),
+                isNow: key === currentMonthKey(), nowTag: "本月"
+              });
+            }
+          } else {
+            for (var y = compareAnchorYear - 4; y <= compareAnchorYear; y++) {
+              var income = 0, expense = 0, savedY = 0;
+              Object.keys(state.months).forEach(function (mk) {
+                if (mk.slice(0, 4) !== String(y)) return;
+                var mt = monthTotals(state.months[mk]);
+                income += mt.income; expense += mt.total;
+              });
+              Object.keys(savedMap).forEach(function (mk) {
+                if (mk.slice(0, 4) === String(y)) savedY += savedMap[mk];
+              });
+              income = round2(income); expense = round2(expense); savedY = round2(savedY);
+              rows.push({
+                key: String(y),
+                label: y + "年",
+                short: String(y),
+                income: income, expense: expense, saved: savedY,
+                balance: round2(income - expense - savedY),
+                isNow: y === new Date().getFullYear(), nowTag: "今年"
+              });
+            }
+          }
+          return rows;
+        }
+        function renderCompare() {
+          if (!$("cmpChart")) return;
+          if (compareSeenMonth !== state.month) {
+            compareSeenMonth = state.month;
+            compareAnchorMonth = state.month;
+            if (compareAnchorYear === null) compareAnchorYear = new Date().getFullYear();
+          }
+          if (!compareAnchorMonth) compareAnchorMonth = state.month;
+          if (!compareAnchorYear) compareAnchorYear = new Date().getFullYear();
+          var tabs = document.querySelectorAll(".compare-tab");
+          for (var ti = 0; ti < tabs.length; ti++) {
+            tabs[ti].setAttribute("aria-pressed", tabs[ti].getAttribute("data-compare-mode") === compareMode ? "true" : "false");
+          }
+          var rows = compareRows();
+          var tot = { income: 0, expense: 0, saved: 0, balance: 0 };
+          var maxVal = 0;
+          rows.forEach(function (r) {
+            tot.income += r.income; tot.expense += r.expense; tot.saved += r.saved; tot.balance += r.balance;
+            maxVal = Math.max(maxVal, r.income, r.expense, r.saved);
+          });
+          $("cmpTotIncome").textContent = "¥" + fmtMoney(round2(tot.income));
+          $("cmpTotExpense").textContent = "¥" + fmtMoney(round2(tot.expense));
+          $("cmpTotSaved").textContent = "¥" + fmtMoney(round2(tot.saved));
+          var balEl = $("cmpTotBalance");
+          balEl.textContent = fmtSigned(round2(tot.balance));
+          balEl.classList.toggle("neg", tot.balance < 0);
+
+          var curMonth = currentMonthKey();
+          var curYear = new Date().getFullYear();
+          var todayBtn = $("compareToday");
+          if (compareMode === "month") {
+            $("compareRangeLabel").textContent = rows[0].key.replace("-0", "/").replace("-", "/") + " – " + rows[rows.length - 1].key.replace("-0", "/").replace("-", "/") +
+              (compareAnchorMonth === curMonth ? " · 最近6个月" : " · 6个月");
+            todayBtn.textContent = "回到本月";
+            todayBtn.hidden = compareAnchorMonth === curMonth;
+            $("compareNext").disabled = compareAnchorMonth >= (state.month > curMonth ? state.month : curMonth);
+          } else {
+            $("compareRangeLabel").textContent = rows[0].key + " – " + rows[rows.length - 1].key + "年" +
+              (compareAnchorYear === curYear ? " · 最近5年" : "");
+            todayBtn.textContent = "回到今年";
+            todayBtn.hidden = compareAnchorYear === curYear;
+            $("compareNext").disabled = compareAnchorYear >= Math.max(curYear, parseInt(state.month.slice(0, 4), 10));
+          }
+
+          function bar(kind, v) {
+            var h = maxVal > 0 ? Math.max(1.5, Math.round(v / maxVal * 1000) / 10) : 1.5;
+            return '<span class="cmp-bar ' + kind + (v > 0 ? "" : " zero") + '" style="height:' + h + '%"></span>';
+          }
+          $("cmpChart").innerHTML = rows.map(function (r) {
+            return '<div class="cmp-group' + (r.isNow ? " now" : "") + '">' +
+              '<div class="cmp-group-bars">' + bar("income", r.income) + bar("expense", r.expense) + bar("saved", r.saved) + "</div>" +
+              '<div class="cmp-group-label">' + escHtml(r.short) + "</div></div>";
+          }).join("");
+          $("cmpEmpty").hidden = maxVal > 0;
+
+          function num(cls, label, text, neg) {
+            return '<div class="cmp-num"><span class="n-label"><i class="' + cls + '"></i>' + label +
+              '</span><span class="n-value' + (neg ? " neg" : "") + '">' + text + "</span></div>";
+          }
+          $("cmpList").innerHTML = rows.map(function (r) {
+            return '<div class="cmp-row"><div class="cmp-row-head"><b>' + escHtml(r.label) + "</b>" +
+              (r.isNow ? '<span class="now-tag">' + r.nowTag + "</span>" : "") + "</div>" +
+              '<div class="cmp-nums">' +
+              num("c-income", "收入", "¥" + fmtMoney(r.income), false) +
+              num("c-expense", "支出", "¥" + fmtMoney(r.expense), false) +
+              num("c-saved", "已存", "¥" + fmtMoney(r.saved), false) +
+              num("c-balance", "结余", fmtSigned(r.balance), r.balance < 0) +
+              "</div></div>";
+          }).join("");
+        }
+        $("compareTabs").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-compare-mode]");
+          if (!btn) return;
+          compareMode = btn.getAttribute("data-compare-mode");
+          renderCompare();
+        });
+        $("comparePrev").addEventListener("click", function () {
+          if (compareMode === "month") compareAnchorMonth = shiftMonthKey(compareAnchorMonth, -1);
+          else compareAnchorYear -= 1;
+          renderCompare();
+        });
+        $("compareNext").addEventListener("click", function () {
+          if (compareMode === "month") compareAnchorMonth = shiftMonthKey(compareAnchorMonth, 1);
+          else compareAnchorYear += 1;
+          renderCompare();
+        });
+        $("compareToday").addEventListener("click", function () {
+          compareAnchorMonth = currentMonthKey();
+          compareAnchorYear = new Date().getFullYear();
+          renderCompare();
+        });
         function renderBase() {
           var b = baseAmount(), f = flatAmount(), target = targetAmount(), n = totalPeriods(), unit = periodUnit();
           var def = planDef();
