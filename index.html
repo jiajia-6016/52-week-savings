@@ -826,7 +826,7 @@
         .nav-indicator, .checkin-circle, #jarLiquid { transition:none !important; }
       }
     
-      /* ---------- Setup entry + 1234 wizard + collapsible checkin ---------- */
+      /* ---------- Setup entry + expanded setup + collapsible checkin ---------- */
       .setup-entry {
         display:flex; align-items:center; gap:13px; width:100%; text-align:left;
         background:var(--card); border:1.5px solid var(--line); border-radius:20px;
@@ -854,7 +854,7 @@
       .wizard-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
       .wizard-head h2 { margin:0; font-size:19px; font-weight:850; }
       .wizard-head p { margin:4px 0 0; font-size:13.5px; color:var(--ink-2); }
-      .step-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:16px 0 4px; }
+      .step-tabs { display:none; }
       .step-tab {
         border:1.5px solid var(--line); background:var(--card-soft); border-radius:15px;
         min-height:58px; padding:8px 2px; text-align:center; transition:border-color .2s, background .2s, transform .15s;
@@ -870,8 +870,17 @@
       .step-tab[aria-current="step"] .st-num { background:linear-gradient(145deg,#f59b23,#e8720c); color:#fff; }
       .step-tab[aria-current="step"] .st-name { color:var(--ink); }
       .step-tab.done-step .st-num { background:var(--green-3); color:#fff; }
-      .step-panel { display:none; padding-top:14px; }
-      .step-panel.active { display:block; animation:stepIn .35s cubic-bezier(.22,1,.36,1) both; }
+      .step-panel { display:block; padding:18px 0 4px; border-top:1px dashed var(--line); margin-top:16px; }
+      .step-panel[data-panel="1"] { border-top:0; margin-top:2px; padding-top:10px; }
+      .amount-simple { margin-top:14px; background:var(--card-soft); border:1.5px solid var(--line); border-radius:16px; padding:16px; }
+      .amount-simple .as-label { font-size:13px; font-weight:800; color:var(--ink-2); letter-spacing:.04em; }
+      .amount-total { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-top:2px; }
+      .amount-total .at-num { font-size:34px; font-weight:900; color:var(--green-3); font-variant-numeric:tabular-nums; line-height:1.15; }
+      @media (prefers-color-scheme: dark) { .amount-total .at-num { color:var(--gold-2); } }
+      .amount-total .at-sub { font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+      .amount-simple .base-fields { margin-top:12px; }
+      .amount-simple .field input { font-size:19px; font-weight:800; min-height:54px; }
+      .step-panel.active { display:block; }
       @keyframes stepIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
       .step-panel h3 { margin:0 0 4px; font-size:16.5px; font-weight:850; }
       .step-panel .step-hint { margin:0 0 12px; font-size:13.5px; color:var(--ink-2); }
@@ -907,14 +916,14 @@
         <a href="#backup" data-spy="backup">备份</a>
       </nav>
 
-      <!-- Setup entry: settings first, done in 4 steps, then tucked away -->
+      <!-- Setup entry: settings first, all expanded, then tucked away -->
       <button type="button" class="setup-entry" id="setupEntry" aria-haspopup="true" aria-expanded="false">
         <span class="se-icon" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="2.4" fill="currentColor" stroke="none"/></svg>
         </span>
         <span class="se-main">
           <span class="se-title" id="setupEntryTitle">设置</span>
-          <span class="se-sub" id="setupEntrySub">选存法、定金额、定日期、填工资开销，1→2→3→4 设置好就行</span>
+          <span class="se-sub" id="setupEntrySub">选存法、定日期、填工资开销，往下滑填完就行</span>
         </span>
         <span class="se-btn" id="setupEntryBtn">去设置 ›</span>
       </button>
@@ -923,20 +932,13 @@
         <div class="wizard-head">
           <div>
             <h2>设置好，就能打卡了</h2>
-            <p>按 1、2、3、4 一步步来，设置完点完成收起，平时不用再看；想改随时从上面入口进来。</p>
+            <p>往下滑依次填：1 选存法、2 定日期、3 工资开销。填完点最下面「完成」收起，平时不用再看；想改随时从上面入口进来。</p>
           </div>
           <button type="button" class="sheet-close" id="wizardClose" aria-label="收起设置">×</button>
         </div>
-        <div class="step-tabs" role="tablist" aria-label="设置步骤">
-          <button type="button" class="step-tab" role="tab" data-step="1" aria-current="step"><span class="st-num">1</span><span class="st-name">选存法</span></button>
-          <button type="button" class="step-tab" role="tab" data-step="2"><span class="st-num">2</span><span class="st-name">定金额</span></button>
-          <button type="button" class="step-tab" role="tab" data-step="3"><span class="st-num">3</span><span class="st-name">定日期</span></button>
-          <button type="button" class="step-tab" role="tab" data-step="4"><span class="st-num">4</span><span class="st-name">工资开销</span></button>
-        </div>
-
         <div class="step-panel active" data-panel="1">
-          <h3>第 1 步 · 选一种存法</h3>
-          <p class="step-hint">按周、按天、按月，或者自己定周期；再选金额怎么走。切换存法，之前的打卡记录都保留。</p>
+          <h3>1 · 选存法</h3>
+          <p class="step-hint">选周期和算法，再填一个金额，下面自动算出一共能存多少。切换存法，之前的打卡记录都保留。</p>
 <div class="plan-tabs" role="radiogroup" aria-label="按什么周期存">
           <button type="button" class="plan-tab" role="radio" aria-checked="true" data-plan="week"><span class="pt-name">按周存</span><span class="pt-sub">52 周 · 一年</span></button>
           <button type="button" class="plan-tab" role="radio" aria-checked="false" data-plan="day"><span class="pt-name">按天存</span><span class="pt-sub">365 天 · 一年</span></button>
@@ -958,27 +960,18 @@
           </button>
         </div>
         <p class="mode-note" id="modeDesc"></p>
-                </div>
-
-        <div class="step-panel" data-panel="2">
-          <h3>第 2 步 · 定金额</h3>
-          <p class="step-hint" id="targetNote">目标总额</p>
-<div class="base-box">
-          <h3>存多少，自己定</h3>
-          <p id="amountHint">三个数互相反推：改步长、每期金额或目标总额，另外两个自动跟着算。已打的勾和填的数都保留。</p>
+        <div class="amount-simple">
+          <span class="as-label">一共能存</span>
+          <div class="amount-total"><span class="at-num" id="amountTotal">¥13,780</span><span class="at-sub" id="amountPer"></span></div>
           <div class="base-chips" id="baseChips" role="group" aria-label="常用金额"></div>
           <div class="base-fields">
             <div class="field" id="baseField">
-              <label for="baseInput" id="baseLabel">递增步长（元）</label>
+              <label for="baseInput" id="baseLabel">每期多存（步长，元）</label>
               <input type="number" id="baseInput" inputmode="decimal" min="0" step="any" />
             </div>
-            <div class="field">
+            <div class="field" id="flatField" style="display:none">
               <label for="flatInput" id="flatLabel">每期金额（元）</label>
               <input type="number" id="flatInput" inputmode="decimal" min="0" step="any" />
-            </div>
-            <div class="field">
-              <label for="targetInput">目标总额（元）</label>
-              <input type="number" id="targetInput" inputmode="decimal" min="0" step="any" />
             </div>
           </div>
           <div class="base-fields" id="customFields" style="display:none">
@@ -994,8 +987,9 @@
         </div>
         </div>
 
-        <div class="step-panel" data-panel="3">
-          <h3>第 3 步 · 定开始日期</h3>
+
+        <div class="step-panel" data-panel="2">
+          <h3>2 · 定日期</h3>
           <p class="step-hint">开始日期决定了今天算第几期，从哪天开始存就填哪天。</p>
           <div class="field-row" style="margin-top:0">
             <div class="field">
@@ -1013,8 +1007,8 @@
           </div>
         </div>
 
-        <div class="step-panel" data-panel="4">
-          <h3>第 4 步 · 填工资与开销</h3>
+        <div class="step-panel" data-panel="3">
+          <h3>3 · 工资开销</h3>
           <p class="step-hint">到手工资点数字就能填；必须支出和本月实际开销点进去一笔笔记。改完自动同步到下面「工资开销」。</p>
           <div class="step-dark">
 <div class="hero-money" aria-label="本月工资与开销快捷填写">
@@ -1048,9 +1042,7 @@
         </div>
 
         <div class="wizard-nav">
-          <button type="button" class="btn" id="wizardPrev">上一步</button>
-          <button type="button" class="btn primary" id="wizardNext">下一步</button>
-          <button type="button" class="btn finish" id="wizardFinish" style="display:none">完成，去打卡 ✓</button>
+          <button type="button" class="btn finish" id="wizardFinish">完成，去打卡 ✓</button>
         </div>
         <div class="save-state"><span class="sdot"></span><span id="saveState">进度会自动保存在这台设备的浏览器里</span></div>
       </section>
@@ -1163,7 +1155,7 @@
         <div class="month-head">
           <div>
             <h2>本月要存多少</h2>
-            <p>工资和开销在设置第 4 步填，这里只对一件事：这个月剩下的钱够不够存。</p>
+            <p>工资和开销在设置第 3 步填，这里只对一件事：这个月剩下的钱够不够存。</p>
           </div>
           <label class="month-picker">月份
             <input type="month" id="monthPicker" aria-label="选择月份" />
@@ -1996,7 +1988,7 @@
           } else if (info.left <= 0) {
             verdict.innerHTML = "<b>这个月的存钱计划已经存完了。</b>剩下的钱该花花，别有负担。";
           } else if (t.income <= 0) {
-            verdict.innerHTML = "这个月计划存 <b>¥" + fmtMoney(info.plan) + "</b>，还差 ¥" + fmtMoney(info.left) + "。在设置第 4 步填上工资，这里帮你对一对够不够。";
+            verdict.innerHTML = "这个月计划存 <b>¥" + fmtMoney(info.plan) + "</b>，还差 ¥" + fmtMoney(info.left) + "。在设置第 3 步填上工资，这里帮你对一对够不够。";
           } else if (t.remain >= info.left) {
             verdict.innerHTML = "<b>够存。</b>支出后还剩 ¥" + fmtMoney(t.remain) + "，把还差的 ¥" + fmtMoney(info.left) +
               " 转到单独账户，这个月就达标了，转完还能剩 ¥" + fmtMoney(t.remain - info.left) + "。";
@@ -2046,28 +2038,34 @@
           $("checkinTitle").textContent = state.plan === "day" ? "每天打卡" : state.plan === "month" ? "每月打卡" : state.plan === "custom" ? "每期打卡" : "每周打卡";
           $("dotsHeadText").innerHTML = n + " " + unit + " · <b class=\"dots-note\">填金额自动点亮</b>";
           if (document.activeElement !== $("baseInput")) $("baseInput").value = b;
-          if (document.activeElement !== $("flatInput")) $("flatInput").value = isFlatAlgo() ? f : Math.round((target / n) * 100) / 100;
-          if (document.activeElement !== $("targetInput")) $("targetInput").value = target;
-          $("customDaysInput").value = state.customDays;
-          $("customCountInput").value = state.customCount;
+          if (document.activeElement !== $("flatInput")) $("flatInput").value = f;
+          if (document.activeElement !== $("customDaysInput")) $("customDaysInput").value = state.customDays;
+          if (document.activeElement !== $("customCountInput")) $("customCountInput").value = state.customCount;
           $("customFields").style.display = state.plan === "custom" ? "" : "none";
           $("modesRow").style.display = state.plan === "custom" ? "none" : "";
-          $("baseField").style.display = state.plan === "custom" ? "none" : "";
-          $("baseLabel").textContent = state.algo === "flat" ? "递增步长（切递增/递减时用）" : "递增步长（元）";
-          $("flatLabel").textContent = isFlatAlgo() ? "每" + unit + "金额（元）" : "平均每" + unit + "（元，改它反推步长）";
-          $("targetNote").textContent = "目标总额 ¥" + fmtMoney(target);
+          $("baseField").style.display = isFlatAlgo() ? "none" : "";
+          $("flatField").style.display = isFlatAlgo() ? "" : "none";
+          $("baseLabel").textContent = "每" + unit + (state.algo === "dec" ? "少存" : "多存") + "（步长，元）";
+          $("flatLabel").textContent = "每" + unit + "存多少（元）";
+          $("amountTotal").textContent = "¥" + fmtMoney(target);
+          $("amountPer").textContent = state.plan === "custom"
+            ? "每期 ¥" + fmtMoney(f) + " · 共 " + n + " 期"
+            : isFlatAlgo()
+              ? "每" + unit + " ¥" + fmtMoney(f) + " · 共 " + n + " " + unit
+              : (state.algo === "dec" ? "第一" + unit + " ¥" + fmtMoney(n * b) + " → 最后一" + unit + " ¥" + fmtMoney(b)
+                                      : "第一" + unit + " ¥" + fmtMoney(b) + " → 最后一" + unit + " ¥" + fmtMoney(n * b)) + " · 共 " + n + " " + unit;
           updateSetupEntry();
           $("amtInc").textContent = fmtMoney(b) + " → " + fmtMoney(n * b) + " 元/" + unit;
           $("amtDec").textContent = fmtMoney(n * b) + " → " + fmtMoney(b) + " 元/" + unit;
           $("amtFlat").textContent = "每" + unit + " " + fmtMoney(f) + " 元";
           var descs = {
-            inc: "递增版先少后多：第一" + unit + " ¥" + fmtMoney(b) + "，往后每" + unit + "多 ¥" + fmtMoney(b) + "，最后一" + unit + " ¥" + fmtMoney(n * b) + "，共 ¥" + fmtMoney(target) + "。",
-            dec: "递减版先多后少：第一" + unit + " ¥" + fmtMoney(n * b) + "，往后每" + unit + "少 ¥" + fmtMoney(b) + "，越存越轻松，共 ¥" + fmtMoney(target) + "。",
-            flat: "等额版每" + unit + "固定 ¥" + fmtMoney(f) + "，不用算，到了日子存就完了，共 ¥" + fmtMoney(target) + "。"
+            inc: "递增版先少后多：第一" + unit + " ¥" + fmtMoney(b) + "，往后每" + unit + "多 ¥" + fmtMoney(b) + "，最后一" + unit + " ¥" + fmtMoney(n * b) + "。",
+            dec: "递减版先多后少：第一" + unit + " ¥" + fmtMoney(n * b) + "，往后每" + unit + "少 ¥" + fmtMoney(b) + "，越存越轻松。",
+            flat: "等额版每" + unit + "固定 ¥" + fmtMoney(f) + "，不用算，到了日子存就完了。"
           };
           $("modeDesc").textContent = state.plan === "custom"
-            ? "自定义：每 " + periodDays() + " 天存一期，每期 ¥" + fmtMoney(f) + "，一共 " + n + " 期，共 ¥" + fmtMoney(target) + "。周期、期数、金额都能在下面改。"
-            : descs[state.algo] + "切换算法或存法，之前的打卡记录都保留，切回来还在。";
+            ? "每 " + periodDays() + " 天存一期，金额、周期、期数在下面填。"
+            : descs[state.algo];
           var chipSets = {
             week:  { base: [5, 10, 20, 50], flat: [100, 265, 500, 1000] },
             day:   { base: [0.05, 0.1, 0.2, 0.5], flat: [5, 10, 20, 50] },
@@ -2112,7 +2110,7 @@
           }
         }
 
-        /* ---------- Setup entry + 1234 wizard ---------- */
+        /* ---------- Setup entry + expanded setup ---------- */
         var wizardStep = 1;
         function updateSetupEntry() {
           var entry = $("setupEntry");
@@ -2124,27 +2122,10 @@
           $("setupEntryTitle").textContent = state.setupDone ? "设置" : "第一次用？先设置好";
           $("setupEntrySub").textContent = state.setupDone
             ? summary + " · 想改点这里"
-            : "按 1 选存法 → 2 定金额 → 3 定日期 → 4 工资开销，设置好就能打卡";
+            : "1 选存法 → 2 定日期 → 3 工资开销，往下滑填完就能打卡";
           $("setupEntryBtn").textContent = state.setupDone ? "改设置 ›" : "开始设置 ›";
         }
-        function showStep(n) {
-          wizardStep = Math.min(4, Math.max(1, n));
-          var tabs = document.querySelectorAll(".step-tab");
-          for (var i = 0; i < tabs.length; i++) {
-            var sn = +tabs[i].getAttribute("data-step");
-            if (sn === wizardStep) tabs[i].setAttribute("aria-current", "step");
-            else tabs[i].removeAttribute("aria-current");
-            tabs[i].classList.toggle("done-step", sn < wizardStep);
-            tabs[i].querySelector(".st-num").textContent = sn < wizardStep ? "✓" : String(sn);
-          }
-          var panels = document.querySelectorAll(".step-panel");
-          for (var j = 0; j < panels.length; j++) {
-            panels[j].classList.toggle("active", +panels[j].getAttribute("data-panel") === wizardStep);
-          }
-          $("wizardPrev").style.display = wizardStep === 1 ? "none" : "";
-          $("wizardNext").style.display = wizardStep === 4 ? "none" : "";
-          $("wizardFinish").style.display = wizardStep === 4 ? "" : "none";
-        }
+        function showStep(n) { wizardStep = 1; }
         function openWizard(step) {
           $("settings").classList.add("open");
           $("setupEntry").setAttribute("aria-expanded", "true");
@@ -2162,12 +2143,6 @@
           else openWizard(state.setupDone ? 1 : wizardStep);
         });
         $("wizardClose").addEventListener("click", closeWizard);
-        document.querySelector(".step-tabs").addEventListener("click", function (e) {
-          var tab = e.target.closest(".step-tab");
-          if (tab) showStep(+tab.getAttribute("data-step"));
-        });
-        $("wizardPrev").addEventListener("click", function () { showStep(wizardStep - 1); });
-        $("wizardNext").addEventListener("click", function () { showStep(wizardStep + 1); });
         $("wizardFinish").addEventListener("click", function () {
           state.setupDone = true;
           save(true);
@@ -2399,49 +2374,44 @@
           }
         });
 
-        /* Custom amounts: step / per-period / target reverse-calc */
+        /* Amount: one input — step for inc/dec, per-period for flat/custom */
         function setAmount(kind, v) {
           var n = totalPeriods();
           if (kind === "base") state.bases[state.plan] = Math.round(v * 100) / 100;
-          else if (kind === "flat") {
-            if (isFlatAlgo()) state.flats[state.plan] = Math.round(v * 100) / 100;
-            else state.bases[state.plan] = Math.round((v * n) / (n * (n + 1) / 2) * 10000) / 10000;
-          } else if (kind === "target") {
-            if (isFlatAlgo()) state.flats[state.plan] = Math.round((v / n) * 100) / 100;
-            else state.bases[state.plan] = Math.round(v / (n * (n + 1) / 2) * 10000) / 10000;
-          }
+          else if (kind === "flat") state.flats[state.plan] = Math.round(v * 100) / 100;
           applyBaseChange();
         }
+        $("baseInput").addEventListener("input", function (e) {
+          var v = parseFloat(e.target.value);
+          if (isFinite(v) && v > 0) setAmount("base", v);
+        });
         $("baseInput").addEventListener("change", function (e) {
           var v = parseFloat(e.target.value);
-          if (isFinite(v) && v > 0) { setAmount("base", v); toast("步长 ¥" + fmtMoney(baseAmount()) + "，目标共 ¥" + fmtMoney(targetAmount())); }
-          else e.target.value = baseAmount();
+          if (!(isFinite(v) && v > 0)) e.target.value = baseAmount();
+        });
+        $("flatInput").addEventListener("input", function (e) {
+          var v = parseFloat(e.target.value);
+          if (isFinite(v) && v > 0) setAmount("flat", v);
         });
         $("flatInput").addEventListener("change", function (e) {
           var v = parseFloat(e.target.value);
-          if (isFinite(v) && v > 0) { setAmount("flat", v); toast("每" + periodUnit() + "约 ¥" + fmtMoney(targetAmount() / totalPeriods()) + "，目标共 ¥" + fmtMoney(targetAmount())); }
-          else renderBase();
+          if (!(isFinite(v) && v > 0)) e.target.value = flatAmount();
         });
-        $("targetInput").addEventListener("change", function (e) {
-          var v = parseFloat(e.target.value);
-          if (isFinite(v) && v > 0) { setAmount("target", v); toast("目标定为 ¥" + fmtMoney(targetAmount()) + "，每" + periodUnit() + "金额已反推好"); }
-          else e.target.value = targetAmount();
-        });
-        $("customDaysInput").addEventListener("change", function (e) {
+        $("customDaysInput").addEventListener("input", function (e) {
           var v = parseInt(e.target.value, 10);
-          if (isFinite(v) && v >= 1 && v <= 90) { state.customDays = v; applyBaseChange(); toast("每 " + v + " 天存一期，日期已重排"); }
-          else e.target.value = state.customDays;
+          if (isFinite(v) && v >= 1 && v <= 90) { state.customDays = v; applyBaseChange(); }
         });
-        $("customCountInput").addEventListener("change", function (e) {
+        $("customCountInput").addEventListener("input", function (e) {
           var v = parseInt(e.target.value, 10);
-          if (isFinite(v) && v >= 1 && v <= 365) { state.customCount = v; applyBaseChange(); toast("一共 " + v + " 期，共 ¥" + fmtMoney(targetAmount())); }
-          else e.target.value = state.customCount;
+          if (isFinite(v) && v >= 1 && v <= 365) { state.customCount = v; applyBaseChange(); }
         });
+        $("customDaysInput").addEventListener("change", function (e) { e.target.value = state.customDays; });
+        $("customCountInput").addEventListener("change", function (e) { e.target.value = state.customCount; });
         $("baseChips").addEventListener("click", function (e) {
           var chip = e.target.closest(".base-chip");
           if (!chip) return;
           setAmount(chip.getAttribute("data-chip-kind"), parseFloat(chip.getAttribute("data-chip-value")));
-          toast("定好了，目标共 ¥" + fmtMoney(targetAmount()));
+          toast("定好了，一共能存 ¥" + fmtMoney(targetAmount()));
         });
 
         /* Monthly salary & expenses events */
